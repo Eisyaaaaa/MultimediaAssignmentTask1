@@ -169,6 +169,24 @@ test('story gives hints on mistakes, locks correct answers and continues to the 
   g.screen('plate');
 });
 
+function fillPlate(g) {
+  for (const [id, zone] of [
+    [1, 'plants'],
+    [4, 'grain'],
+    [6, 'protein'],
+    [5, 'plants'],
+  ]) {
+    assert.ok(g.btn('finish').hidden);
+    assert.ok(!g.btn('drink') || g.btn('drink').closest('[hidden]'));
+    g.click('food', id);
+    g.click('put', zone);
+  }
+  assert.equal(g.d.querySelectorAll('.plants img').length, 2);
+  assert.equal(g.d.querySelectorAll('.dish img').length, 4);
+  assert.ok(g.btn('finish').hidden);
+  assert.equal(g.d.activeElement, g.btn('drink', 0));
+}
+
 test('plate supports tap, wrong-zone retry, clearing and both types of plant in one half', (t) => {
   const g = launch(t);
   g.click('mission', 1);
@@ -182,24 +200,93 @@ test('plate supports tap, wrong-zone retry, clearing and both types of plant in 
   assert.ok(g.btn('food', 0).disabled && g.btn('food', 6).disabled);
   g.click('clear');
   assert.ok(!g.find('.zone img') && !g.find('.food:disabled'));
-  for (const [id, zone] of [
-    [1, 'plants'],
-    [4, 'grain'],
-    [6, 'protein'],
-    [5, 'plants'],
-  ]) {
-    assert.ok(g.btn('finish').hidden);
-    g.click('food', id);
-    g.click('put', zone);
-  }
-  assert.equal(g.d.querySelectorAll('.plants img').length, 2);
-  assert.equal(g.d.querySelectorAll('.dish img').length, 4);
+  fillPlate(g);
+  g.click('drink', 1);
   assert.equal(g.d.activeElement, g.btn('finish'));
   g.click('finish');
   g.screen('reward');
   assert.deepEqual(g.save().badges, [1]);
   g.click('mission', 1);
   assert.ok(g.btn('finish').hidden && !g.find('.zone img'));
+  fillPlate(g);
+  g.btn('finish').click();
+  g.screen('plate');
+});
+
+test('each drink gets its own spoken explanation and only water unlocks Plate Pro', (t) => {
+  const g = launch(t);
+  const voice = new Script(read('content.js') + ';voice').runInNewContext();
+  g.click('mission', 1);
+  fillPlate(g);
+  assert.match(g.find('.prompt').textContent, /half.*quarter/i);
+  const drinks = [...g.d.querySelectorAll('[data-action=drink]')];
+  assert.equal(drinks.length, 3);
+  const group = drinks[0].closest('[role="group"]');
+  const question = g.d.getElementById(group.getAttribute('aria-labelledby'));
+  assert.match(question.textContent, /drink.*meal/i);
+  assert.equal(g.find('.status').getAttribute('role'), 'status');
+  for (const [i, label] of ['Sweet tea', 'Plain water', 'Sugary cola'].entries()) {
+    assert.equal(drinks[i], g.btn('drink', i));
+    assert.ok(drinks[i].textContent.includes(label));
+    assert.ok(drinks[i].querySelector('img,svg'));
+  }
+  const meal = () => [...g.d.querySelectorAll('.zone img')].map((img) => img.src);
+  const foods = meal();
+  function checkVoice(name) {
+    const clip = 'assets/voice/' + name + '.mp3';
+    if (name !== 'donePlate') assert.equal(g.find('.status').textContent, voice[name]);
+    assert.equal(g.played.at(-1), clip);
+    const before = g.played.length;
+    g.click('listen');
+    assert.deepEqual(
+      g.played.slice(before).filter((src) => src.startsWith('assets/voice/')),
+      [clip],
+    );
+  }
+  checkVoice('donePlate');
+  for (const id of [0, 0, 2, 0]) {
+    g.btn('finish').click(); // Even a programmatic click on hidden Finish must not award a badge.
+    g.screen('plate');
+    g.click('drink', id);
+    assert.equal(drinks[id].querySelectorAll('.icon').length, 1);
+    const hint = g.find('.status').textContent;
+    assert.match(hint, id === 0 ? /sweet tea/i : /cola/i);
+    assert.match(hint, /added sugar/i);
+    assert.match(hint, /teeth|cavit(?:y|ies)/i);
+    assert.match(hint, /try again/i);
+    assert.ok(g.btn('finish').hidden);
+    assert.equal(g.find('.plate-count').textContent, '4 of 4 foods');
+    assert.deepEqual(meal(), foods);
+    checkVoice(id === 0 ? 'drinkTea' : 'drinkCola');
+  }
+  g.click('drink', 1);
+  assert.match(g.find('.status').textContent, /water/i);
+  assert.ok(drinks[1].querySelector('.icon'));
+  assert.ok(drinks.every((drink) => drink.disabled));
+  assert.match(g.find('.status').textContent, /no added sugar/i);
+  assert.deepEqual(meal(), foods);
+  assert.equal(g.d.activeElement, g.btn('finish'));
+  checkVoice('drinkGood');
+  assert.ok(!g.save()?.badges.includes(1));
+  g.click('finish');
+  g.screen('reward');
+  assert.deepEqual(g.save().badges, [1]);
+});
+
+test('leaving before Finish resets the drink on re-entry and respects mute', (t) => {
+  const g = launch(t, { seed: { badges: [], sound: false } });
+  g.click('mission', 1);
+  fillPlate(g);
+  g.click('drink', 2);
+  g.click('drink', 1);
+  assert.ok(!g.btn('finish').hidden);
+  g.escape();
+  g.click('mission', 1);
+  fillPlate(g);
+  g.btn('finish').click();
+  g.screen('plate');
+  assert.deepEqual(g.save().badges, []);
+  assert.deepEqual(g.played, []);
 });
 
 function quiz(g, answers, expected) {
@@ -245,10 +332,81 @@ test('quiz scores once, resets on replay, preserves best score across reload and
   assert.equal(g.save().best, 0);
 });
 
+function startAfterCountdown(g, move) {
+  assert.equal(g.find('.timer b').textContent, '10 s');
+  assert.equal(g.played.at(-1), 'assets/voice/ready.mp3');
+  const firstClip = g.played.length;
+  const cue = 'assets/voice/' + move + '.mp3';
+  let starts = 0;
+  g.find('.tiger-coach').unpauseAnimations = () => starts++;
+  g.click('run');
+  assert.equal(g.played.at(-1), 'assets/voice/prepare.mp3');
+  assert.equal(g.find('.move-cue').textContent, 'Get ready!');
+  assert.equal(g.find('.content').textContent.match(/make space/gi)?.length, 1);
+  assert.equal(g.find('.timer').getAttribute('aria-label'), 'Time to get ready');
+  for (let seconds = 5; seconds > 0; seconds--) {
+    assert.equal(g.find('.timer b').textContent, seconds + ' s');
+    g.tick(seconds === 1 ? 999 : 1000);
+  }
+  assert.equal(starts, 0);
+  assert.ok(!g.played.slice(firstClip).includes(cue));
+  assert.ok(!g.btn('repeat'));
+  g.tick(1);
+  assert.equal(starts, 1);
+  assert.ok(g.played.slice(firstClip).includes(cue));
+  assert.equal(g.find('.timer b').textContent, '10 s');
+  assert.equal(g.find('.timer').getAttribute('aria-label'), 'Exercise time');
+}
+
+test('preparation freezes on pause and tab hiding, then resumes without restarting', (t) => {
+  const g = launch(t);
+  g.click('mission', 2);
+  let starts = 0;
+  g.find('.tiger-coach').unpauseAnimations = () => starts++;
+  g.click('run');
+  g.tick(1200);
+  g.click('run');
+  g.tick(20000);
+  assert.equal(g.find('.timer b').textContent, '4 s');
+  assert.match(g.btn('run').textContent, /Resume/);
+  g.click('run');
+  g.tick(1850);
+  g.hide(true);
+  g.tick(20000);
+  g.hide(false);
+  assert.equal(g.find('.timer b').textContent, '2 s');
+  assert.match(g.btn('run').textContent, /Resume/);
+  g.click('run');
+  g.tick(1949);
+  assert.equal(starts, 0);
+  assert.ok(!g.played.includes('assets/voice/march.mp3'));
+  g.tick(1);
+  assert.equal(starts, 1);
+  assert.equal(g.find('.timer b').textContent, '10 s');
+  g.tick(9999);
+  assert.ok(!g.btn('repeat'));
+  g.tick(1);
+  assert.ok(g.btn('repeat'));
+});
+
+test('leaving a muted countdown cancels the pending move', (t) => {
+  const g = launch(t, { seed: { badges: [], sound: false } });
+  g.click('mission', 2);
+  g.click('run');
+  g.tick(4999);
+  assert.equal(g.find('.timer b').textContent, '1 s');
+  g.click('home');
+  g.tick(30000);
+  g.screen('home');
+  assert.equal(g.timers.size, 0);
+  assert.deepEqual(g.played, []);
+  assert.deepEqual(g.save().badges, []);
+});
+
 test('movement counts only active time, supports repeat and cancels timers on exit', (t) => {
   const g = launch(t);
   g.click('mission', 2);
-  g.click('run');
+  startAfterCountdown(g, 'march');
   g.tick(3000);
   g.click('run');
   g.tick(60000);
@@ -266,8 +424,7 @@ test('movement counts only active time, supports repeat and cancels timers on ex
   g.tick(1);
   assert.equal(g.find('.timer b').textContent, '0 s');
   g.click('repeat');
-  assert.equal(g.find('.timer b').textContent, '10 s');
-  g.click('run');
+  startAfterCountdown(g, 'march');
   g.tick(500);
   g.escape();
   assert.equal(g.timers.size, 0);
@@ -282,7 +439,7 @@ test('finishing the last mission awards four badges and starts a fresh replay wi
   for (const move of ['March', 'Reach', 'Wave']) {
     g.screen('move');
     assert.ok(g.find('h2').textContent.includes(move));
-    g.click('run');
+    startAfterCountdown(g, move.toLowerCase());
     g.tick(10000);
     assert.equal(g.timers.size, 0);
     g.click('run');
@@ -386,6 +543,7 @@ test('auto-pause preserves keyboard focus on Resume without stealing focus from 
   assert.match(g.btn('run').textContent, /Resume/);
   assert.equal(g.d.activeElement, g.btn('run'));
   g.click('run');
+  g.tick(5000);
   g.btn('listen').focus();
   g.hide(true);
   g.hide(false);
@@ -396,6 +554,7 @@ test('pausing between timer ticks does not discard active time', (t) => {
   const g = launch(t);
   g.click('mission', 2);
   g.click('run');
+  g.tick(5000);
   for (let i = 0; i < 3; i++) {
     g.tick(3049);
     g.click('run');
@@ -486,6 +645,7 @@ test('the script matches the voice files and spoken choices follow the displayed
     read('content.js') + ';({voice, story, quiz})',
   ).runInNewContext();
   const script = read('VOICE-SCRIPT.md');
+  assert.match(voice.donePlate, /sweet tea.*plain water.*sugary cola/i);
   const { readdirSync } = require('node:fs');
   assert.deepEqual(
     readdirSync(join(root, 'assets/voice'))

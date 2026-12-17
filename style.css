@@ -939,6 +939,65 @@ body:not(.home) #game {
 .plate-foot .listen {
   flex: none;
 }
+.drinks {
+  min-width: 0;
+  text-align: center;
+  animation: arrive 0.24s ease-out;
+  scroll-margin-block: 14px;
+}
+.drink-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(9px, 1.2vw, 16px);
+  margin: clamp(15px, 2.6vh, 26px) 0;
+}
+.option.drink {
+  position: relative;
+  flex-direction: column;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(15px, 1.55vw, 21px);
+  line-height: 1.15;
+  padding: 0.75em 0.2em;
+}
+.drink .picture {
+  width: min(75%, 105px);
+  height: auto;
+}
+.drink .icon {
+  position: absolute;
+  top: 0.3em;
+  right: 0.3em;
+  width: 1.45em;
+  height: 1.45em;
+  background: white;
+  border-radius: 50%;
+  padding: 0.14em;
+  animation: pop 0.25s;
+}
+.drinks .plate-foot {
+  justify-content: center;
+}
+.drinks .status {
+  display: block;
+  text-wrap: balance;
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+@media (max-width: 900px) {
+  .drinks h2 {
+    font-size: clamp(22px, 4.5vw, 28px);
+  }
+  .drinks .plate-foot {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+  .drinks .plate-foot .btn {
+    min-height: 44px;
+  }
+  .drink .picture {
+    width: min(72%, 80px);
+  }
+}
 .ghost {
   position: fixed;
   width: 85px;
@@ -1469,4 +1528,16 @@ button.speaking .icon {
   .dish {
     width: min(100%, clamp(270px, 47vh, 420px));
   }
+}
+
+/* The preparation countdown has a text prompt as well as a distinct colour. */
+.timer.preparing b {
+  background: #fff0c9;
+  color: #893808;
+  padding: 0.12em 0.42em;
+  border-radius: 1em;
+  text-align: center;
+}
+.timer.preparing .track i {
+  background: #c85209;
 }

@@ -18,10 +18,22 @@ Tap a food first.
 Nice! Pick another food.
 
 **donePlate.mp3**  
-You did it! Half for vegetables and fruit. A quarter for grains. A quarter for protein. Add a drink of water!
+Half for vegetables and fruit. A quarter each for grains and protein. Which drink is best with your meal? Sweet tea, plain water, or sugary cola?
+
+**drinkTea.mp3**  
+Sweet tea has added sugar. Plain water is kinder to your teeth. Try again!
+
+**drinkCola.mp3**  
+This cola has added sugar. Too much sugar can hurt your teeth. Try again!
+
+**drinkGood.mp3**  
+Great choice! Plain water has no added sugar.
 
 **ready.mp3**  
-March with me. Make space. Sit or stand. Stop if it hurts. Tap Start when you’re ready.
+Tap Start. You’ll have five seconds to make space.
+
+**prepare.mp3**  
+Get ready! Make space. You can sit or stand.
 
 **finishMove.mp3**  
 Well done! Take a breath.

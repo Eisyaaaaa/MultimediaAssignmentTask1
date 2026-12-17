@@ -69,6 +69,14 @@ const plateNext = {
   fruit: 'Find a fruit, like a banana.',
 };
 const plateIntro = 'Tap a food. Then tap its spot on the plate.';
+const plateSummary = 'Half for vegetables and fruit. A quarter each for grains and protein.';
+const drinkQuestion = 'Which drink is best with your meal?';
+const drinkChoices = {
+  options: ['Sweet tea', 'Plain water', 'Sugary cola'],
+  pictures: [['tea'], ['water'], ['cola']],
+  feedback: ['drinkTea', 'drinkGood', 'drinkCola'],
+  answer: 1,
+};
 const safety = 'Make space. Sit or stand. Stop if it hurts.';
 const moves = [
   {
@@ -118,9 +126,7 @@ const quiz = [
   {
     title: 'Which drink has no added sugar?',
     icon: 'bottle',
-    options: ['Sweet tea', 'Plain water', 'Sugary cola'],
-    pictures: [['tea'], ['water'], ['cola']],
-    answer: 1,
+    ...drinkChoices,
     why: 'Plain water is a good drink for every day.',
   },
   {
@@ -139,9 +145,12 @@ const voice = {
   storyDone: 'You earned the Kind Friend badge! ' + healthTip.title + ' ' + healthTip.text,
   first: 'Tap a food first.',
   more: 'Nice! Pick another food.',
-  donePlate:
-    'You did it! Half for vegetables and fruit. A quarter for grains. A quarter for protein. Add a drink of water!',
-  ready: moves[0].title + '. ' + safety + ' Tap Start when you’re ready.',
+  donePlate: plateSummary + ' ' + drinkQuestion + ' Sweet tea, plain water, or sugary cola?',
+  drinkTea: 'Sweet tea has added sugar. Plain water is kinder to your teeth. Try again!',
+  drinkCola: 'This cola has added sugar. Too much sugar can hurt your teeth. Try again!',
+  drinkGood: 'Great choice! Plain water has no added sugar.',
+  ready: 'Tap Start. You’ll have five seconds to make space.',
+  prepare: 'Get ready! Make space. You can sit or stand.',
   finishMove: 'Well done! Take a breath.',
   result: 'You finished the quiz! You can play again to practise.',
   all: 'You collected all four badges! You’re a healthy hero!',

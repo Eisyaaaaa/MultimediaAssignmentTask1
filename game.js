@@ -45,6 +45,8 @@ const effects = Object.fromEntries(
   ]),
 );
 const speaker = new Audio();
+const prepTime = 5000,
+  moveTime = 10000;
 let screen = 'home',
   mission = 0,
   step = 0,
@@ -53,11 +55,13 @@ let screen = 'home',
   currentVoice = 'welcome';
 let selection = null,
   placed = {},
+  waterChosen = false,
   drag = null,
   activity = 'ready',
+  preparing = false,
   clock = null,
   deadline = 0,
-  remaining = 10000;
+  remaining = moveTime;
 let missed = [],
   practice = null;
 let newBadge = false,
@@ -238,6 +242,7 @@ function start(i) {
   practice = null;
   selection = null;
   placed = {};
+  waterChosen = false;
   [question, plate, move, question][i]();
 }
 function answerButton(item, i) {
@@ -377,11 +382,8 @@ function refreshPlate(msg) {
   const total = Object.keys(placed).length;
   const complete = total === 4;
   $('.plate-count').textContent = total + ' of 4 foods';
-  $('.prompt').textContent = complete
-    ? 'Half for vegetables and fruit. A quarter each for grains and protein.'
-    : plateIntro;
+  $('.prompt').textContent = complete ? plateSummary : plateIntro;
   $('.status').textContent = msg;
-  $('[data-action=finish]').hidden = !complete;
   $('[data-action=clear]').hidden = complete || (!total && selection === null);
 }
 function selectFood(i, keyboard = false) {
@@ -417,11 +419,8 @@ function place(zone, keyboard = false) {
   const n = Object.keys(placed).length;
   const left = Object.keys(groups).filter((k) => placed[k] === undefined);
   if (n === 4) {
-    refreshPlate('Add a drink of water!');
-    $('.status').insertAdjacentHTML('afterbegin', picture('water'));
-    read('donePlate');
-    $('[data-action=finish]').focus({ preventScroll: true });
-    ensureVisible($('.plate-foot'));
+    refreshPlate('');
+    showDrinks();
   } else {
     const prompt = n === 3 ? 'last' + left[0] : 'more';
     refreshPlate(voice[prompt]);
@@ -431,6 +430,54 @@ function place(zone, keyboard = false) {
       $('.pantry').scrollIntoView({ block: 'start' });
     }
   }
+}
+// Keep the finished plate visible. A drink goes beside it, outside the food groups.
+function showDrinks() {
+  const drinks = document.createElement('section');
+  drinks.className = 'drinks';
+  drinks.innerHTML = `<h2 id="drink-question">${drinkQuestion}</h2>
+    <div class="drink-options" role="group" aria-labelledby="drink-question">
+      ${drinkChoices.options
+        .map((label, i) =>
+          action(
+            'drink',
+            picture(drinkChoices.pictures[i][0]) + '<span>' + label + '</span>',
+            'option drink',
+            'data-id="' + i + '"',
+          ),
+        )
+        .join('')}
+    </div>`;
+  $('.pantry').replaceWith(drinks);
+  drinks.append($('.plate-foot'));
+  document.querySelectorAll('.zone').forEach((zone) => {
+    zone.disabled = true;
+  });
+  read('donePlate');
+  $('.drink').focus({ preventScroll: true });
+  if (drinks.getBoundingClientRect().top < 0) drinks.scrollIntoView({ block: 'start' });
+  else ensureVisible(drinks);
+}
+function chooseDrink(index, button) {
+  if (waterChosen || Object.keys(placed).length !== 4) return;
+  waterChosen = index === drinkChoices.answer;
+  const feedback = drinkChoices.feedback[index];
+  button.classList.add(waterChosen ? 'right' : 'miss');
+  if (!button.querySelector('.icon')) {
+    button.insertAdjacentHTML('beforeend', icon(waterChosen ? 'check' : 'close'));
+  }
+  $('.status').textContent = voice[feedback];
+  sound(waterChosen ? 'correct' : 'retry');
+  read(feedback);
+  if (waterChosen) {
+    document.querySelectorAll('.drink').forEach((choice) => {
+      choice.disabled = true;
+    });
+    const finishButton = $('[data-action=finish]');
+    finishButton.hidden = false;
+    finishButton.focus({ preventScroll: true });
+  }
+  ensureVisible($('.plate-foot'));
 }
 // Pointer capture works with a mouse, a pen or a finger. Native buttons also support keyboard play.
 game.addEventListener('pointerdown', (e) => {
@@ -515,7 +562,8 @@ function stopClock() {
 function move() {
   const m = moves[step];
   activity = 'ready';
-  remaining = 10000;
+  preparing = false;
+  remaining = moveTime;
   show(
     'move',
     `<section class="panel">
@@ -524,15 +572,15 @@ function move() {
       <div class="visual coach">${coachSVG(m.id)}</div>
       <div class="content">
         <h2>${m.title}</h2>
-        <p>${m.cue}</p>
+        <p class="move-cue">Tap Start for a 5-second countdown.</p>
         <p class="note">${safety}</p>
-        <div class="timer"><div class="track"><i></i></div><b>10 s</b></div>
+        <div class="timer" role="timer" aria-label="Exercise time"><div class="track"><i></i></div><b>10 s</b></div>
         <div class="run"></div>
         <p class="note">${m.tip}</p>
       </div>
     </div>
   </section>`,
-    step === 0 ? 'ready' : m.id,
+    'ready',
   );
   controls();
 }
@@ -554,10 +602,32 @@ function controls() {
     (done ? action('repeat', icon('again') + ' Repeat', 'listen') : '');
   if (keepFocus) $('.run button').focus({ preventScroll: true });
 }
+function drawTime() {
+  const label = Math.ceil(remaining / 1000) + ' s';
+  if ($('.timer b').textContent !== label) $('.timer b').textContent = label;
+  $('.track i').style.width = (100 * remaining) / (preparing ? prepTime : moveTime) + '%';
+}
+function beginPhase(getReady) {
+  preparing = getReady;
+  remaining = preparing ? prepTime : moveTime;
+  const m = moves[step];
+  $('.move-cue').textContent = preparing ? 'Get ready!' : m.cue;
+  $('.timer').classList.toggle('preparing', preparing);
+  $('.timer').setAttribute('aria-label', preparing ? 'Time to get ready' : 'Exercise time');
+  drawTime();
+  announce(preparing ? 'Five seconds to get ready.' : m.title + '. ' + m.cue);
+  read(preparing ? 'prepare' : m.id);
+  if (!preparing) $('.tiger-coach').unpauseAnimations?.();
+  deadline = performance.now() + remaining;
+}
 function updateClock() {
   remaining = Math.max(0, deadline - performance.now());
-  $('.timer b').textContent = Math.ceil(remaining / 1000) + ' s';
-  $('.track i').style.width = remaining / 100 + '%';
+  if (preparing && remaining === 0) {
+    // The exercise gets a full ten seconds even if the countdown tick arrived late.
+    beginPhase(false);
+    return;
+  }
+  drawTime();
   if (remaining > 0) return;
   stopClock();
   activity = 'done';
@@ -587,15 +657,17 @@ function run() {
     pause();
     return;
   }
-  if (activity === 'ready') read(moves[step].id);
-  else if (saved.sound && speaker.paused && !speaker.ended && speaker.src) {
-    speaker.play().catch(() => announce('Tap Listen to hear the move again.'));
+  if (activity === 'ready') beginPhase(true);
+  else {
+    if (!preparing) $('.tiger-coach').unpauseAnimations?.();
+    if (saved.sound && speaker.paused && !speaker.ended) {
+      if (speaker.getAttribute?.('src') === asset('assets/voice/' + currentVoice + '.mp3')) {
+        speaker.play().catch(() => announce('Tap Listen to hear the move again.'));
+      } else read(currentVoice);
+    }
+    deadline = performance.now() + remaining;
   }
   activity = 'running';
-  const tiger = $('.tiger-coach');
-  // A click on Start explicitly requests the demonstration.
-  tiger.unpauseAnimations?.();
-  deadline = performance.now() + remaining;
   controls();
   clock = setInterval(updateClock, 50);
 }
@@ -693,7 +765,7 @@ document.addEventListener('click', (e) => {
   const id = Number(b.dataset.id),
     name = b.dataset.action;
   started = true;
-  if (!['music', 'sound', 'answer', 'put', 'finish'].includes(name)) sound('tap');
+  if (!['music', 'sound', 'answer', 'put', 'drink', 'finish'].includes(name)) sound('tap');
   switch (name) {
     case 'home':
       home();
@@ -760,7 +832,11 @@ document.addEventListener('click', (e) => {
     case 'put':
       if (!drag) place(b.dataset.zone, e.detail === 0);
       break;
+    case 'drink':
+      chooseDrink(id, b);
+      break;
     case 'clear':
+      if (b.hidden) break;
       if (drag) endDrag();
       placed = {};
       selection = null;
@@ -769,7 +845,7 @@ document.addEventListener('click', (e) => {
       $('.food:not(:disabled)').focus();
       break;
     case 'finish':
-      if (Object.keys(placed).length === 4) finish();
+      if (waterChosen && Object.keys(placed).length === 4) finish();
       break;
     case 'run':
       run();
