@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="melon" x2="0.3" y2="1">
+      <stop stop-color="#ff8688"/>
+      <stop offset="1" stop-color="#ff3e50"/>
+    </linearGradient>
+    <path id="seed" fill="#503043" d="M0-5C-2-3-6 4 0 4S2-3 0-5Z"/>
+  </defs>
+  <g stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#20ac61" stroke="#1d503a" d="M7 60 57 10q3-3 6 0l50 50Q99 93 60 93T7 60Z"/>
+    <path fill="#c4ef82" stroke="#187044" stroke-width="2.5" d="M12 55 57 10q3-3 6 0l45 45Q96 83 60 83T12 55Z"/>
+    <path fill="url(#melon)" stroke="#a12b3e" d="M16 51 57 9q3-3 6 0l41 42Q88 76 60 76T16 51Z"/>
+    <path fill="#de1f42" opacity=".28" d="M63 12 102 51Q89 73 60 74q-13 0-23-5 41 8 57-18Z"/>
+    <path fill="none" stroke="#ffc4b5" stroke-width="4.5" d="M52 24 37 39m-5 6-1 1"/>
+    <path fill="none" stroke="#7ddb53" stroke-width="3.4" d="M15 64q4 6 10 10m8 6 2 1"/>
+  </g>
+  <use href="#seed" transform="translate(45 46) rotate(32)"/>
+  <use href="#seed" transform="translate(60 33)"/>
+  <use href="#seed" transform="translate(75 46) rotate(-32)"/>
+  <use href="#seed" transform="translate(33 55) rotate(48)"/>
+  <use href="#seed" transform="translate(55 61) rotate(10)"/>
+  <use href="#seed" transform="translate(86 56) rotate(-48)"/>
+  <use href="#seed" transform="translate(69 61) rotate(-14)"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="gold" x2="0.3" y2="1">
+      <stop stop-color="#ffdc37"/>
+      <stop offset="1" stop-color="#ff9907"/>
+    </linearGradient>
+    <linearGradient id="white" x2="0.3" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff3de"/>
+    </linearGradient>
+    <g id="half" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#e2d3ca" stroke="#513950" stroke-width="3.6" d="M-1-40c-17 0-31 27-31 47 0 24 16 34 31 34 22 0 32-15 32-33 0-22-15-48-32-48Z"/>
+      <path fill="url(#white)" stroke="#967070" stroke-width="2" d="M1-39c-15 0-28 23-28 43 0 17 12 28 28 28S29 21 29 4 16-39 1-39Z"/>
+      <circle fill="url(#gold)" stroke="#dc790d" stroke-width="2.6" cx="1" cy="5" r="18"/>
+      <path fill="none" stroke="#fff79c" stroke-width="4" d="M-11 3q1-7 8-9"/>
+      <circle fill="#fff79c" cx="4" cy="-6" r="1.8"/>
+      <path stroke="#f69300" fill="none" stroke-width="2.6" d="M8 15q4-2 5-6"/>
+    </g>
+  </defs>
+  <use href="#half" transform="translate(39 47) rotate(-26)"/>
+  <use href="#half" transform="translate(79 54) rotate(31)"/>
+</svg>

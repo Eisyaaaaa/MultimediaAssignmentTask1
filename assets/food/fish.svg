@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="skin" x2="0.1" y2="1">
+      <stop stop-color="#56d6f9"/>
+      <stop offset="0.63" stop-color="#4baaf4"/>
+      <stop offset="1" stop-color="#a9ecfa"/>
+    </linearGradient>
+    <linearGradient id="fin" x2="0" y2="1">
+      <stop stop-color="#ffbe4d"/>
+      <stop offset="1" stop-color="#ff7344"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-10 60 50)" stroke="#243863" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#fin)" d="M33 30Q46 6 62 13q-3 7 6 15l-4 7Zm2 40q6 21 22 18l-2-13q17 12 24 2l-9-12Z"/>
+    <path fill="url(#fin)" d="M85 52q17-21 30-19 2 11-7 20 8 9 5 22-16-2-28-23Z"/>
+    <path fill="none" stroke="#c25036" stroke-width="2.4" d="m97 52 8-6m-8 10 7 6M46 26l5-5"/>
+    <path fill="url(#skin)" d="M5 52C21 19 63 12 94 53 64 88 22 86 5 52Z"/>
+    <path stroke="none" fill="#e2fcff" d="M11 58q39 17 77-2C64 83 30 81 11 58Z"/>
+    <path fill="none" d="M33 27q19 25 0 47"/>
+    <path fill="none" stroke="#167cb2" stroke-width="2.6" d="M53 34q7 4 0 8m12-3q7 4 0 8m-10 2q7 4 0 8m19-9q7 4 0 8m-10 0q7 4 0 8"/>
+    <circle fill="#fff" cx="25" cy="47" r="6.3" stroke-width="2.5"/>
+    <circle fill="#243863" stroke="none" cx="23" cy="47" r="3.4"/>
+    <path fill="url(#fin)" d="M40 55q11-5 18 10-14 4-18-10Z"/>
+    <path fill="none" stroke="#c3f6ff" d="M18 39q5-5 11-7"/>
+  </g>
+</svg>

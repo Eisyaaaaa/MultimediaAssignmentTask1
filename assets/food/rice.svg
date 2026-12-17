@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="ceramic" x2="0.3" y2="1">
+      <stop stop-color="#77ece5"/>
+      <stop offset="1" stop-color="#18b7c3"/>
+    </linearGradient>
+    <linearGradient id="grains" x2="0.15" y2="1">
+      <stop stop-color="#fffef6"/>
+      <stop offset="1" stop-color="#ffefcc"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#203d62" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#40c8cf" d="M39 79h42l1 8c1 7-45 7-44 0Z"/>
+    <ellipse fill="#067895" cx="60" cy="42" rx="51" ry="12"/>
+    <path fill="url(#grains)" d="M13 45q-4-9 4-12 0-8 10-9 0-7 10-8 4-9 14-6 7-7 16-1 11-3 16 6 10-1 13 10 9 0 9 9 7 3 2 11L66 66Z"/>
+    <path fill="none" stroke="#f1cc91" stroke-width="2.8" d="m28 35 3-2m10-9 4 1m-4 16 4-1m7-8 2-3m5-12 4 1m1 23 4 1m5-16 3-1m4 13 3-3m9 5 3 2"/>
+    <path fill="url(#ceramic)" d="M11 43c3 28 23 43 49 43s46-15 49-43Z"/>
+    <path fill="#088ca9" stroke="none" d="M85 52c-3 14-12 29-37 31 27 6 54-8 58-33Z"/>
+    <path fill="#92faf0" d="M9 39c11 13 91 13 102 0l-1 8c-11 14-89 14-100 0Z"/>
+    <path fill="none" stroke="white" stroke-width="4" d="M26 60q4 7 13 11"/>
+    <path fill="none" stroke="#dcfffa" d="m47 75 2 .5"/>
+  </g>
+</svg>
